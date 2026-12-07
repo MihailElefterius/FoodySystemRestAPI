@@ -6,7 +6,7 @@ namespace FoodySystem.services;
 
 public class ApiClient
 {
-    private RestClient? _restClient;
+    private RestClient _restClient = new();
 
     public async Task Authenticate(string baseUrl, string userName, string password)
     {
@@ -20,7 +20,7 @@ public class ApiClient
         });
 
         RestResponse<AuthDto> response = await _restClient.ExecuteAsync<AuthDto>(request);
-        
+
         if (!response.IsSuccessful || response.Data?.AccessToken == null)
         {
             throw new InvalidOperationException($"Authentication failed: {response.StatusCode} - {response.Content}");
