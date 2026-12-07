@@ -6,7 +6,7 @@ namespace FoodySystem.services;
 
 public class ApiClient
 {
-    private RestClient _restClient;
+    private RestClient? _restClient;
 
     public async Task Authenticate(string baseUrl, string userName, string password)
     {
