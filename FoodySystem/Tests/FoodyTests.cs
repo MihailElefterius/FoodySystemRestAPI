@@ -7,33 +7,46 @@ namespace FoodySystem.Tests;
 
 public class Tests
 {
-    private ApiClient _apiClient;
-    private string? _userName = Environment.GetEnvironmentVariable("API_USERNAME");
+    private AuthServices _authServices;
+    private FoodServices _foodServices;
+    private readonly string? _userName = Environment.GetEnvironmentVariable("API_USERNAME");
     private readonly string? _password = Environment.GetEnvironmentVariable("API_PASSWORD");
-    private string? _baseUrlApi = "http://144.91.123.158:81/";
+    private readonly string? _baseUrlApi = Environment.GetEnvironmentVariable("BASEURL_API");
 
     [OneTimeSetUp]
     public async Task Setup()
     {
-        _apiClient = new ApiClient();
+        _authServices = new AuthServices();
 
         if (string.IsNullOrEmpty(_userName) ||
-            string.IsNullOrEmpty(_password) ||
-            string.IsNullOrEmpty(_baseUrlApi))
+            string.IsNullOrEmpty(_password))
         {
             throw new InvalidOperationException("Login failed: Missing credentials");
         }
 
-        await _apiClient.Authenticate(_baseUrlApi, _userName, _password);
+        if (string.IsNullOrEmpty(_baseUrlApi))
+        {
+            throw new InvalidOperationException("Invalid API URL");
+        }
+
+        await _authServices.Authenticate(_baseUrlApi, _userName, _password);
+        _foodServices = new FoodServices(_authServices.Client);
     }
 
     [Test]
     [Order(1)]
     public async Task CreateFood_Should_Return_StatusCreated()
     {
-        //Act && Assert
-
-        RestResponse<ApiResponseDto> response = await _apiClient.CreateFood();
+        //Arrange
+        FoodDto foodDto = new FoodDto()
+        {
+            Name = "Duck Magré",
+            Description = "Classic French dish",
+            Url = ""
+        };
+        //Act
+        RestResponse<ApiResponseDto> response = await _foodServices.CreateFood(foodDto);
+        //Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
         Assert.That(response.Data?.FoodId, Is.Not.Null.And.Not.Empty);
     }
@@ -42,8 +55,23 @@ public class Tests
     [Order(2)]
     public async Task EditFood_Should_Return_StatusOk()
     {
-        //Act && Assert
-        RestResponse<ApiResponseDto> response = await _apiClient.EditNameOfFood();
+        //Arrange
+        FoodDto foodDto = new FoodDto()
+        {
+            Name = "Duck Magré",
+            Description = "Classic French dish",
+            Url = ""
+        };
+        RestResponse<ApiResponseDto> createdFoodResponse = await _foodServices.CreateFood(foodDto);
+        Assert.That(createdFoodResponse.IsSuccessful, Is.True);
+        Assert.That(createdFoodResponse.Data?.FoodId, Is.Not.Null.And.Not.Empty);
+        string foodId = createdFoodResponse.Data.FoodId;
+        string updatedName = "Duck Magré l'Orange";
+
+        //Act
+        RestResponse<ApiResponseDto> response = await _foodServices.EditNameOfFood(foodId, updatedName);
+
+        //Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(response.Data?.Msg, Is.EqualTo("Successfully edited"));
     }
@@ -52,51 +80,93 @@ public class Tests
     [Order(3)]
     public async Task GetAllFoods_Should_Return_StatusOk()
     {
-        //Act && Assert
-        RestResponse<FoodDto[]> response = await _apiClient.GetAllFoods();
+        //Arrange
 
+        FoodDto foodDto = new FoodDto()
+        {
+            Name = "Pizza",
+            Description = "Neapolitan",
+            Url = ""
+        };
+        RestResponse<ApiResponseDto> createdFoodResponse = await _foodServices.CreateFood(foodDto);
+        Assert.That(createdFoodResponse.IsSuccessful, Is.True);
+        Assert.That(createdFoodResponse.Data?.FoodId, Is.Not.Null.And.Not.Empty);
+        //Act 
+        RestResponse<FoodDto[]> response = await _foodServices.GetAllFoods();
+        //Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(response.Data, Is.Not.Null.And.Length.GreaterThan(0));
+        Assert.That(response.Data.Any(food => food.Name == foodDto.Name),Is.True);
     }
+
     [Test]
     [Order(4)]
     public async Task DeleteFoodById_Should_Return_StatusOk()
     {
-        //Act && Assert
-        RestResponse<ApiResponseDto> response = await _apiClient.DeleteFoodById();
+        //Arrange
+
+        FoodDto foodDto = new FoodDto
+        {
+            Name = "Duck Magré",
+            Description = "Classic French dish",
+            Url = ""
+        };
+        RestResponse<ApiResponseDto> createdFoodResponse = await _foodServices.CreateFood(foodDto);
+        Assert.That(createdFoodResponse.IsSuccessful, Is.True);
+        Assert.That(createdFoodResponse.Data?.FoodId, Is.Not.Null.And.Not.Empty);
+        string foodId = createdFoodResponse.Data.FoodId;
+        //Act
+        RestResponse<ApiResponseDto> response = await _foodServices.DeleteFoodById(foodId);
+
+        //Assert
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        Assert.That(response.Data?.Msg,Is.EqualTo("Deleted successfully!"));
+        Assert.That(response.Data?.Msg, Is.EqualTo("Deleted successfully!"));
     }
+
     [Test]
     [Order(5)]
     public async Task CreateFood_Should_Return_StatusBadRequest()
     {
-        //Act && Assert
+        //Arrange
 
-        RestResponse<ApiResponseDto> response = await _apiClient.CreateFoodWithNoFields();
+        FoodDto foodDto = new FoodDto();
+        //Act
+        RestResponse<ApiResponseDto> response = await _foodServices.CreateFood(foodDto);
+        //Assert
+
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
     }
+
     [Test]
     [Order(6)]
     public async Task EditFood_Should_Return_StatusNotFound()
     {
-        //Act && Assert
+        //Arrange
+        string foodId = "none";
+        string name = "duck magre";
 
-        RestResponse<ApiResponseDto> response = await _apiClient.EditNameOfFoodThatDoesNotExist();
+        //Act 
+
+        //Assert
+
+        RestResponse<ApiResponseDto> response = await _foodServices.EditNameOfFood(foodId, name);
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
-        Assert.That(response.Data?.Msg,Is.EqualTo("No food revues..."));
-        
+        Assert.That(response.Data?.Msg, Is.EqualTo("No food revues..."));
     }
+
     [Test]
     [Order(7)]
     public async Task DeleteFood_Should_Return_StatusNotFound()
     {
-        //Act && Assert
+        //Arrange
+        string foodId = "none";
+        //Act 
 
-        RestResponse<ApiResponseDto> response = await _apiClient.DeleteFoodByIdThatDoesNotExist();
-      
+        RestResponse<ApiResponseDto> response = await _foodServices.DeleteFoodById(foodId);
+
+        //Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
-        Assert.That(response.Data?.Msg,Is.EqualTo("Unable to delete this food revue!"));
+        Assert.That(response.Data?.Msg, Is.EqualTo("Unable to delete this food revue!"));
     }
 }
