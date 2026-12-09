@@ -18,9 +18,9 @@ public class FoodServices
         request.AddJsonBody(food);
         return await _restClient.ExecuteAsync<ApiResponseDto>(request);
     }
-    
 
-    public async Task<RestResponse<ApiResponseDto>> EditNameOfFood(string foodId,string foodName)
+
+    public async Task<RestResponse<ApiResponseDto>> EditNameOfFood(string foodId, string foodName)
     {
         RestRequest request = new RestRequest($"/api/Food/Edit/{foodId}", Method.Patch);
 
@@ -47,9 +47,9 @@ public class FoodServices
 
     public async Task<RestResponse<ApiResponseDto>> DeleteFoodById(string foodId)
     {
-        
         RestRequest request = new RestRequest($"/api/Food/Delete/{foodId}", Method.Delete);
         return await _restClient.ExecuteAsync<ApiResponseDto>(request);
     }
-    
+
+   
 }

@@ -56,11 +56,10 @@ public class Tests
         }
         finally
         {
-            if (!string.IsNullOrEmpty(foodId))
+            if (foodId != null)
             {
-                RestResponse<ApiResponseDto> deleteResponse = await _foodServices.DeleteFoodById(foodId);
-
-                Assert.That(deleteResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+                RestResponse? deleteResponse = await Clean(foodId);
+                Assert.That(deleteResponse?.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             }
         }
     }
@@ -92,12 +91,8 @@ public class Tests
         }
         finally
         {
-            if (!string.IsNullOrEmpty(foodId))
-            {
-                RestResponse<ApiResponseDto> deleteResponse = await _foodServices.DeleteFoodById(foodId);
-
-                Assert.That(deleteResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            }
+            RestResponse? deleteResponse = await Clean(foodId);
+            Assert.That(deleteResponse?.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
     }
 
@@ -112,11 +107,10 @@ public class Tests
             Description = "Neapolitan",
             Url = ""
         };
-        string foodId = "";
         RestResponse<ApiResponseDto> createdFoodResponse = await _foodServices.CreateFood(foodDto);
         Assert.That(createdFoodResponse.IsSuccessful, Is.True);
         Assert.That(createdFoodResponse.Data?.FoodId, Is.Not.Null.And.Not.Empty);
-        foodId = createdFoodResponse.Data.FoodId;
+        var foodId = createdFoodResponse.Data.FoodId;
         try
         {
             //Act 
@@ -128,12 +122,8 @@ public class Tests
         }
         finally
         {
-            if (!string.IsNullOrEmpty(foodId))
-            {
-                RestResponse<ApiResponseDto> deleteResponse = await _foodServices.DeleteFoodById(foodId);
-
-                Assert.That(deleteResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            }
+            RestResponse? deleteResponse = await Clean(foodId);
+            if (deleteResponse != null) Assert.That(deleteResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
     }
 
@@ -202,5 +192,15 @@ public class Tests
         //Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
         Assert.That(response.Data?.Msg, Is.EqualTo("Unable to delete this food revue!"));
+    }
+
+    private async Task<RestResponse<ApiResponseDto>?> Clean(string foodId)
+    {
+        if (string.IsNullOrEmpty(foodId))
+        {
+            return null;
+        }
+
+        return await _foodServices.DeleteFoodById(foodId);
     }
 }
