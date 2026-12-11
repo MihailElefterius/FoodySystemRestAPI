@@ -182,8 +182,7 @@ public class Tests
     }
     [Test]
     [Order(7)]
-    
-    public async Task EditFood_Should_Return_StatusBadRequest()
+    public async Task EditFood_Should_Return_StatusNotFound()
     {
         //Arrange
         string foodId = "none";
@@ -193,7 +192,7 @@ public class Tests
         RestResponse<ApiResponseDto> response = await _foodServices.EditNameOfFood(foodId, name);
 
         //Assert
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
         Assert.That(response.Data?.Msg, Is.EqualTo("No food revues..."));
     }
     [Test]
@@ -219,7 +218,6 @@ public class Tests
 
     [Test]
     [Order(9)]
-    
     public async Task DeleteFood_Should_Return_StatusNotFound()
     {
         //Arrange
