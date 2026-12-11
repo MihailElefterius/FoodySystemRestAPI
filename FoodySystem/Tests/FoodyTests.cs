@@ -152,6 +152,7 @@ public class Tests
     }
 
     [Test]
+    [Order(5)]
     public async Task CreateFood_Should_Return_StatusBadRequest()
     {
         //Arrange
@@ -163,6 +164,8 @@ public class Tests
     }
 
     [Test]
+    [Order(6)]
+    
     public async Task CreateFood_Should_Return_StatusUnauthorized()
     {
         //Arrange
@@ -178,6 +181,8 @@ public class Tests
         }
     }
     [Test]
+    [Order(7)]
+    
     public async Task EditFood_Should_Return_StatusBadRequest()
     {
         //Arrange
@@ -192,6 +197,8 @@ public class Tests
         Assert.That(response.Data?.Msg, Is.EqualTo("No food revues..."));
     }
     [Test]
+    [Order(8)]
+    
     public async Task EditFood_Should_Return_StatusUnauthorized()
     {
         //Arrange
@@ -211,6 +218,8 @@ public class Tests
     }
 
     [Test]
+    [Order(9)]
+    
     public async Task DeleteFood_Should_Return_StatusNotFound()
     {
         //Arrange
@@ -224,6 +233,8 @@ public class Tests
         Assert.That(response.Data?.Msg, Is.EqualTo("Unable to delete this food revue!"));
     }
     [Test]
+    [Order(10)]
+    
     public async Task DeleteFood_Should_Return_StatusUnauthorized()
     {
         //Arrange
