@@ -6,7 +6,13 @@ namespace FoodySystem.services;
 
 public class AuthServices
 {
-    public RestClient Client { get; private set; } = new();
+    private  RestClient _restClient = new();
+
+    public RestClient Client
+    {
+        get => _restClient;
+        private set => _restClient = value;
+    }
 
     public async Task Authenticate(string baseUrl, string userName, string password)
     {
@@ -34,5 +40,10 @@ public class AuthServices
         };
 
         Client = new RestClient(options);
+    }
+
+    public RestClient CreateUnAuthenticatedClient(string baseUrl)
+    {
+        return new RestClient(baseUrl);
     }
 }

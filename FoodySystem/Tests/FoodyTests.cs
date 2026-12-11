@@ -56,7 +56,7 @@ public class Tests
         }
         finally
         {
-            if (foodId != null)
+            if (!string.IsNullOrEmpty(foodId))
             {
                 RestResponse? deleteResponse = await Clean(foodId);
                 Assert.That(deleteResponse?.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -152,7 +152,6 @@ public class Tests
     }
 
     [Test]
-    [Order(5)]
     public async Task CreateFood_Should_Return_StatusBadRequest()
     {
         //Arrange
@@ -164,23 +163,54 @@ public class Tests
     }
 
     [Test]
-    [Order(6)]
-    public async Task EditFood_Should_Return_StatusNotFound()
+    public async Task CreateFood_Should_Return_StatusUnauthorized()
+    {
+        //Arrange
+        if (_baseUrlApi != null)
+        {
+            RestClient client = _authServices.CreateUnAuthenticatedClient(_baseUrlApi);
+            FoodServices unauthenticatedFoodServices = new FoodServices(client);
+            FoodDto foodDto = new FoodDto();
+            //Act
+            RestResponse<ApiResponseDto> response = await unauthenticatedFoodServices.CreateFood(foodDto);
+            //Assert
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+        }
+    }
+    [Test]
+    public async Task EditFood_Should_Return_StatusBadRequest()
     {
         //Arrange
         string foodId = "none";
-        string name = "duck magre";
+        string name = "Duck Magré";
 
         //Act 
         RestResponse<ApiResponseDto> response = await _foodServices.EditNameOfFood(foodId, name);
 
         //Assert
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
         Assert.That(response.Data?.Msg, Is.EqualTo("No food revues..."));
+    }
+    [Test]
+    public async Task EditFood_Should_Return_StatusUnauthorized()
+    {
+        //Arrange
+        if (_baseUrlApi != null)
+        {
+            RestClient client = _authServices.CreateUnAuthenticatedClient(_baseUrlApi);
+            FoodServices unauthenticatedFoodServices = new FoodServices(client);
+            string foodId = "none";
+            string name = "Duck Magré";
+
+            //Act 
+            RestResponse<ApiResponseDto> response = await unauthenticatedFoodServices.EditNameOfFood(foodId, name);
+
+            //Assert
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+        }
     }
 
     [Test]
-    [Order(7)]
     public async Task DeleteFood_Should_Return_StatusNotFound()
     {
         //Arrange
@@ -193,7 +223,23 @@ public class Tests
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
         Assert.That(response.Data?.Msg, Is.EqualTo("Unable to delete this food revue!"));
     }
+    [Test]
+    public async Task DeleteFood_Should_Return_StatusUnauthorized()
+    {
+        //Arrange
+        if (_baseUrlApi != null)
+        {
+            RestClient client = _authServices.CreateUnAuthenticatedClient(_baseUrlApi);
+            FoodServices unauthenticatedFoodServices = new FoodServices(client);
+            string foodId = "none";
 
+            //Act 
+            RestResponse<ApiResponseDto> response = await unauthenticatedFoodServices.DeleteFoodById(foodId);
+
+            //Assert
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+        }
+    }
     private async Task<RestResponse<ApiResponseDto>?> Clean(string foodId)
     {
         if (string.IsNullOrEmpty(foodId))
