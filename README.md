@@ -17,22 +17,30 @@ The project automates API requests for managing food records, covering both succ
 
 ## Project Structure
 
+## Project Structure
 
-FoodySystem
-├── Tests
+```text
+FoodySystem/
+│
+├── Tests/
 │   └── FoodyTests.cs
-├── modules
+│
+├── modules/
 │   ├── ApiResponseDto.cs
 │   ├── AuthDto.cs
 │   └── FoodDto.cs
-├── services
+│
+├── services/
 │   ├── AuthServices.cs
 │   └── FoodServices.cs
-└── FoodySystem.csproj
-
-.github
-└── workflows
-    └── ciWorkflow.yml
+│
+├── .github/
+│   └── workflows/
+│       └── ciWorkflow.yml
+│
+├── FoodySystem.csproj
+└── ...
+```
 
 ### Architecture
 
